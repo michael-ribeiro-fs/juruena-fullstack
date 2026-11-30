@@ -40,8 +40,9 @@
 }
 
 .place-card__image-button:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: -4px;
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.9);
 }
 
 .place-card__image {
@@ -81,6 +82,12 @@
   background-color: var(--color-text-inverse);
   color: var(--color-accent);
   transform: scale(1.05);
+}
+
+.place-card__favorite:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  background-color: var(--color-text-inverse);
 }
 
 .place-card__favorite--active {
@@ -153,8 +160,8 @@
 }
 
 .place-card__title-button:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
 
