@@ -17,19 +17,12 @@ function PlaceCard({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleCardClick = () => setIsModalOpen(true);
+  const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
   const handleFavoriteClick = (event) => {
     event.stopPropagation();
     onFavoriteClick(placeId);
-  };
-
-  const handleCardKeyDown = (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      handleCardClick();
-    }
   };
 
   const favoriteClassName = isFavorited
@@ -38,20 +31,21 @@ function PlaceCard({
 
   return (
     <>
-      <article
-        className="place-card"
-        onClick={handleCardClick}
-        onKeyDown={handleCardKeyDown}
-        role="button"
-        tabIndex={0}
-      >
+      <article className="place-card">
         <div className="place-card__image-wrap">
-          <img
-            src={image}
-            alt={alt}
-            className="place-card__image"
-            loading="lazy"
-          />
+          <button
+            type="button"
+            className="place-card__image-button"
+            onClick={handleOpenModal}
+            aria-label={`Ver detalhes de ${title}`}
+          >
+            <img
+              src={image}
+              alt={alt}
+              className="place-card__image"
+              loading="lazy"
+            />
+          </button>
           <button
             type="button"
             className={favoriteClassName}
@@ -77,7 +71,13 @@ function PlaceCard({
             <span className="place-card__tag">{tag}</span>
             <span className="place-card__location">{location}</span>
           </div>
-          <h3 className="place-card__title">{title}</h3>
+          <button
+            type="button"
+            className="place-card__title-button"
+            onClick={handleOpenModal}
+          >
+            <h3 className="place-card__title">{title}</h3>
+          </button>
           <p className="place-card__desc">{description}</p>
         </div>
       </article>
