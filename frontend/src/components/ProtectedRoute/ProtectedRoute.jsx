@@ -3,13 +3,22 @@ import { Route, Redirect } from "react-router-dom";
 
 import CurrentUserContext from "../../contexts/CurrentUserContext";
 
-function ProtectedRoute({ children, requiredRole, ...routeProps }) {
+function ProtectedRoute({
+  children,
+  requiredRole,
+  isAuthLoading,
+  ...routeProps
+}) {
   const currentUser = useContext(CurrentUserContext);
 
   return (
     <Route
       {...routeProps}
       render={({ location }) => {
+        if (isAuthLoading) {
+          return null;
+        }
+
         if (!currentUser) {
           return (
             <Redirect

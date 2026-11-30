@@ -18,7 +18,6 @@ import {
   AUTH_SIGNUP_SUCCESS_MESSAGE,
   AUTH_API_ERROR_MESSAGES,
 } from "./components/AuthPopup/data";
-import CookieBanner from "./components/CookieBanner/CookieBanner.jsx";
 
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute.jsx";
 
@@ -28,11 +27,15 @@ import FavoritesPage from "./pages/FavoritesPage/FavoritesPage.jsx";
 import AdminPage from "./pages/AdminPage/AdminPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage/NotFoundPage.jsx";
 
+const FAVORITE_ERROR_MESSAGE =
+  "Não foi possível atualizar seu favorito. Tente novamente.";
+
 function App() {
   const history = useHistory();
   const { pathname, hash, state: locationState } = useLocation();
 
   const [currentUser, setCurrentUser] = useState(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
 
   const [isAuthPopupOpen, setIsAuthPopupOpen] = useState(false);
   const [authMode, setAuthMode] = useState("signup");
@@ -44,6 +47,7 @@ function App() {
   const [placesError, setPlacesError] = useState(false);
 
   const [favorites, setFavorites] = useState([]);
+  const [favoriteError, setFavoriteError] = useState("");
 
   const [weatherData, setWeatherData] = useState(null);
   const [weatherLoading, setWeatherLoading] = useState(true);
@@ -75,7 +79,10 @@ function App() {
 
   useEffect(() => {
     const token = localStorage.getItem("jwt");
-    if (!token) return undefined;
+    if (!token) {
+      setIsAuthLoading(false);
+      return undefined;
+    }
 
     let isMounted = true;
     getCurrentUser(token)
@@ -89,12 +96,22 @@ function App() {
         if (!isNetworkIssue) {
           localStorage.removeItem("jwt");
         }
+      })
+      .finally(() => {
+        if (!isMounted) return;
+        setIsAuthLoading(false);
       });
 
     return () => {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!favoriteError) return undefined;
+    const timer = setTimeout(() => setFavoriteError(""), 3000);
+    return () => clearTimeout(timer);
+  }, [favoriteError]);
 
   useEffect(() => {
     let isMounted = true;
@@ -281,7 +298,7 @@ function App() {
           );
         })
         .catch(() => {
-          // silencioso — toast/erro global virá em iteração futura
+          setFavoriteError(FAVORITE_ERROR_MESSAGE);
         });
     } else {
       addFavorite(placeId, token)
@@ -289,7 +306,7 @@ function App() {
           setFavorites((previous) => [...previous, newFavorite]);
         })
         .catch(() => {
-          // silencioso
+          setFavoriteError(FAVORITE_ERROR_MESSAGE);
         });
     }
   };
@@ -354,7 +371,7 @@ function App() {
             )}
           />
 
-          <ProtectedRoute path="/favoritos">
+          <ProtectedRoute path="/favoritos" isAuthLoading={isAuthLoading}>
             <>
               <FavoritesPage
                 favorites={favorites}
@@ -366,7 +383,11 @@ function App() {
             </>
           </ProtectedRoute>
 
-          <ProtectedRoute path="/admin" requiredRole="admin">
+          <ProtectedRoute
+            path="/admin"
+            requiredRole="admin"
+            isAuthLoading={isAuthLoading}
+          >
             <AdminPage
               places={places}
               placesLoading={placesLoading}
@@ -392,7 +413,11 @@ function App() {
           apiError={apiError}
         />
 
-        <CookieBanner />
+        {favoriteError && (
+          <div className="app__toast" role="alert">
+            {favoriteError}
+          </div>
+        )}
       </div>
     </CurrentUserContext.Provider>
   );
