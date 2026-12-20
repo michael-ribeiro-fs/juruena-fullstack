@@ -5,52 +5,53 @@ import PlaceModal from "../PlaceModal/PlaceModal.jsx";
 import "./PlaceCard.css";
 
 function PlaceCard({
+  placeId,
   image,
   alt,
   tag,
   location,
   title,
   description,
+  isFavorited = false,
   onFavoriteClick,
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleCardClick = () => setIsModalOpen(true);
+  const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
   const handleFavoriteClick = (event) => {
     event.stopPropagation();
-    onFavoriteClick();
+    onFavoriteClick(placeId);
   };
 
-  const handleCardKeyDown = (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      handleCardClick();
-    }
-  };
+  const favoriteClassName = isFavorited
+    ? "place-card__favorite place-card__favorite--active"
+    : "place-card__favorite";
 
   return (
     <>
-      <article
-        className="place-card"
-        onClick={handleCardClick}
-        onKeyDown={handleCardKeyDown}
-        role="button"
-        tabIndex={0}
-      >
+      <article className="place-card">
         <div className="place-card__image-wrap">
-          <img
-            src={image}
-            alt={alt}
-            className="place-card__image"
-            loading="lazy"
-          />
           <button
             type="button"
-            className="place-card__favorite"
+            className="place-card__image-button"
+            onClick={handleOpenModal}
+            aria-label={`Ver detalhes de ${title}`}
+          >
+            <img
+              src={image}
+              alt={alt}
+              className="place-card__image"
+              loading="lazy"
+            />
+          </button>
+          <button
+            type="button"
+            className={favoriteClassName}
             onClick={handleFavoriteClick}
             aria-label={`Salvar ${title} nos favoritos`}
+            aria-pressed={isFavorited}
           >
             <svg
               className="place-card__favorite-icon"
@@ -70,7 +71,13 @@ function PlaceCard({
             <span className="place-card__tag">{tag}</span>
             <span className="place-card__location">{location}</span>
           </div>
-          <h3 className="place-card__title">{title}</h3>
+          <button
+            type="button"
+            className="place-card__title-button"
+            onClick={handleOpenModal}
+          >
+            <h3 className="place-card__title">{title}</h3>
+          </button>
           <p className="place-card__desc">{description}</p>
         </div>
       </article>
